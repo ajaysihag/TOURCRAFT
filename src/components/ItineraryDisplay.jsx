@@ -1,11 +1,11 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { usePDF } from 'react-to-pdf';
+import './ItineraryDisplay.css';
 
 const ItineraryDisplay = ({ data, onBack }) => {
-  const itineraryRef = useRef();
 
   const { toPDF, targetRef } = usePDF({
-    filename: `travel-itinerary-${data.destination}-${data.departureDate}.pdf`,
+    filename: `travel-itinerary-${data.destination || 'destination'}-${data.departureDate || 'date'}.pdf`,
     page: {
       margin: 20,
       format: 'a4',
@@ -43,32 +43,32 @@ const ItineraryDisplay = ({ data, onBack }) => {
       const dayActivities = [];
       
       // Morning activities based on interests
-      if (data.interests.includes('Culture')) {
+      if (data.interests && data.interests.includes('Culture')) {
         dayActivities.push('Visit local museums and cultural sites');
       }
-      if (data.interests.includes('Nature')) {
+      if (data.interests && data.interests.includes('Nature')) {
         dayActivities.push('Explore parks and natural attractions');
       }
-      if (data.interests.includes('Food & Dining')) {
+      if (data.interests && data.interests.includes('Food & Dining')) {
         dayActivities.push('Try local cuisine at recommended restaurants');
       }
       
       // Afternoon activities
-      if (data.interests.includes('Adventure')) {
+      if (data.interests && data.interests.includes('Adventure')) {
         dayActivities.push('Adventure activities and outdoor experiences');
       }
-      if (data.interests.includes('History')) {
+      if (data.interests && data.interests.includes('History')) {
         dayActivities.push('Historical site visits and guided tours');
       }
-      if (data.interests.includes('Art & Museums')) {
+      if (data.interests && data.interests.includes('Art & Museums')) {
         dayActivities.push('Art galleries and exhibitions');
       }
       
       // Evening activities
-      if (data.interests.includes('Nightlife')) {
+      if (data.interests && data.interests.includes('Nightlife')) {
         dayActivities.push('Evening entertainment and local nightlife');
       }
-      if (data.interests.includes('Shopping')) {
+      if (data.interests && data.interests.includes('Shopping')) {
         dayActivities.push('Shopping at local markets and boutiques');
       }
       
@@ -109,7 +109,7 @@ const ItineraryDisplay = ({ data, onBack }) => {
         
         <button
           onClick={() => toPDF()}
-          className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-indigo-700 transition-all duration-200"
+          className="btn-primary flex items-center space-x-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -119,13 +119,13 @@ const ItineraryDisplay = ({ data, onBack }) => {
       </div>
 
       {/* Itinerary Content */}
-      <div ref={targetRef} className="bg-white rounded-2xl shadow-xl overflow-hidden">
+      <div ref={targetRef} className="card overflow-hidden">
         {/* Header Section */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-8">
+        <div className="card-header">
           <div className="flex justify-between items-start">
             <div>
               <h1 className="text-4xl font-bold mb-2">Travel Itinerary</h1>
-              <h2 className="text-2xl font-semibold mb-4">{data.destination}</h2>
+              <h2 className="text-2xl font-semibold mb-4">{data.destination || 'Your Destination'}</h2>
               <div className="flex items-center space-x-6 text-lg">
                 <div className="flex items-center space-x-2">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,20 +137,20 @@ const ItineraryDisplay = ({ data, onBack }) => {
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
-                  <span>{data.travelers} {data.travelers === 1 ? 'Traveler' : 'Travelers'}</span>
+                  <span>{data.travelers || 1} {data.travelers === 1 ? 'Traveler' : 'Travelers'}</span>
                 </div>
               </div>
             </div>
             <div className="text-right">
               <div className="text-sm opacity-90">Generated for</div>
-              <div className="text-lg font-semibold">{data.name}</div>
-              <div className="text-sm opacity-90">{data.email}</div>
+              <div className="text-lg font-semibold">{data.name || 'Traveler'}</div>
+              <div className="text-sm opacity-90">{data.email || 'email@example.com'}</div>
             </div>
           </div>
         </div>
 
         {/* Trip Overview */}
-        <div className="p-8 border-b border-gray-200">
+        <div className="card-body border-b border-gray-200">
           <h3 className="text-2xl font-bold text-gray-900 mb-4">Trip Overview</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-blue-50 p-4 rounded-lg">
@@ -163,13 +163,13 @@ const ItineraryDisplay = ({ data, onBack }) => {
             </div>
             <div className="bg-purple-50 p-4 rounded-lg">
               <h4 className="font-semibold text-purple-900 mb-2">Interests</h4>
-              <p className="text-purple-700">{data.interests.join(', ') || 'General travel'}</p>
+              <p className="text-purple-700">{data.interests && data.interests.length > 0 ? data.interests.join(', ') : 'General travel'}</p>
             </div>
           </div>
         </div>
 
         {/* Daily Itinerary */}
-        <div className="p-8">
+        <div className="card-body">
           <h3 className="text-2xl font-bold text-gray-900 mb-6">Daily Itinerary</h3>
           <div className="space-y-6">
             {itinerary.map((day, index) => (
@@ -182,9 +182,9 @@ const ItineraryDisplay = ({ data, onBack }) => {
                 <div className="p-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {day.activities.map((activity, activityIndex) => (
-                      <div key={activityIndex} className="flex items-start space-x-3">
-                        <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-1">
-                          <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                      <div key={activityIndex} className="activity-item">
+                        <div className="activity-dot">
+                          <div className="activity-dot-inner"></div>
                         </div>
                         <p className="text-gray-700">{activity}</p>
                       </div>
@@ -197,7 +197,7 @@ const ItineraryDisplay = ({ data, onBack }) => {
         </div>
 
         {/* Travel Tips */}
-        <div className="p-8 bg-gray-50">
+        <div className="card-body bg-gray-50">
           <h3 className="text-2xl font-bold text-gray-900 mb-4">Travel Tips & Recommendations</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -235,9 +235,10 @@ const ItineraryDisplay = ({ data, onBack }) => {
         </div>
 
         {/* Footer */}
-        <div className="p-8 bg-gradient-to-r from-blue-600 to-indigo-700 text-white text-center">
+        <div className="pdf-footer text-center">
           <p className="text-lg font-semibold">Have a wonderful trip!</p>
           <p className="text-sm opacity-90 mt-2">Generated by TourCraft - Your AI Travel Assistant</p>
+          <p className="text-xs opacity-75 mt-1">Made By Yuvraj</p>
         </div>
       </div>
     </div>

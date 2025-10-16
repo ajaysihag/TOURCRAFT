@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import TravelForm from './components/TravelForm';
 import ItineraryDisplay from './components/ItineraryDisplay';
 import Header from './components/Header';
+import ErrorBoundary from './components/ErrorBoundary';
+import './App.css';
 
 function App() {
   const [formData, setFormData] = useState(null);
@@ -18,19 +20,25 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <Header />
-      <main className="container mx-auto px-4 py-8">
-        {!showItinerary ? (
-          <TravelForm onSubmit={handleFormSubmit} />
-        ) : (
-          <ItineraryDisplay 
-            data={formData} 
-            onBack={handleBackToForm}
-          />
-        )}
-      </main>
-    </div>
+    <ErrorBoundary>
+      <div className="app-container">
+        <Header />
+        <main className="app-main">
+          {!showItinerary ? (
+            <div className="app-form-container">
+              <TravelForm onSubmit={handleFormSubmit} />
+            </div>
+          ) : (
+            <div className="app-itinerary-container">
+              <ItineraryDisplay 
+                data={formData} 
+                onBack={handleBackToForm}
+              />
+            </div>
+          )}
+        </main>
+      </div>
+    </ErrorBoundary>
   );
 }
 

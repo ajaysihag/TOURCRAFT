@@ -1,49 +1,122 @@
 import React, { useState } from 'react';
+import './TravelForm.css';
 
 const TravelForm = ({ onSubmit }) => {
   const [formData, setFormData] = useState({
-    // Personal Information
     name: '',
     email: '',
     phone: '',
-    
-    // Travel Details
     destination: '',
     departureDate: '',
     returnDate: '',
     travelers: 1,
     budget: '',
-    
-    // Preferences
+    currency: 'USD',
     interests: [],
     accommodation: '',
     transportation: '',
     activities: [],
-    
-    // Special Requirements
     dietary: '',
     accessibility: '',
     specialRequests: ''
   });
 
   const [currentStep, setCurrentStep] = useState(1);
+  const [errors, setErrors] = useState({});
   const totalSteps = 4;
 
   const interestOptions = [
-    'Adventure', 'Culture', 'Food & Dining', 'Nature', 'History', 
-    'Art & Museums', 'Nightlife', 'Shopping', 'Beaches', 'Mountains'
+    { icon: '🏔️', label: 'Adventure' },
+    { icon: '🎭', label: 'Culture' },
+    { icon: '🍽️', label: 'Food & Dining' },
+    { icon: '🌿', label: 'Nature' },
+    { icon: '🏛️', label: 'History' },
+    { icon: '🎨', label: 'Art & Museums' },
+    { icon: '🌃', label: 'Nightlife' },
+    { icon: '🛍️', label: 'Shopping' },
+    { icon: '🏖️', label: 'Beaches' },
+    { icon: '⛰️', label: 'Mountains' }
   ];
 
   const accommodationOptions = [
-    'Hotel', 'Hostel', 'Airbnb', 'Resort', 'Guesthouse', 'Camping'
+    { icon: '🏨', value: 'Hotel' },
+    { icon: '🏠', value: 'Hostel' },
+    { icon: '🏡', value: 'Airbnb' },
+    { icon: '🏝️', value: 'Resort' },
+    { icon: '🏘️', value: 'Guesthouse' },
+    { icon: '⛺', value: 'Camping' }
   ];
 
   const transportationOptions = [
-    'Flight', 'Train', 'Bus', 'Car Rental', 'Public Transport', 'Walking'
+    { icon: '✈️', value: 'Flight' },
+    { icon: '🚆', value: 'Train' },
+    { icon: '🚌', value: 'Bus' },
+    { icon: '🚗', value: 'Car Rental' },
+    { icon: '🚇', value: 'Public Transport' },
+    { icon: '🚶', value: 'Walking' }
   ];
+
+  const validateStep = (step) => {
+    const newErrors = {};
+    
+    if (step === 1) {
+      if (!formData.name.trim()) {
+        newErrors.name = 'Full name is required';
+      }
+      
+      if (!formData.email.trim() && !formData.phone.trim()) {
+        newErrors.email = 'Either email or phone number is required';
+        newErrors.phone = 'Either email or phone number is required';
+      }
+      
+      if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        newErrors.email = 'Please enter a valid email address';
+      }
+      
+      if (formData.phone.trim() && !/^[\+]?[1-9][\d]{0,15}$/.test(formData.phone.replace(/[\s\-\(\)]/g, ''))) {
+        newErrors.phone = 'Please enter a valid phone number';
+      }
+    }
+    
+    if (step === 2) {
+      if (!formData.destination.trim()) {
+        newErrors.destination = 'Destination is required';
+      }
+      
+      if (!formData.departureDate) {
+        newErrors.departureDate = 'Departure date is required';
+      }
+      
+      if (!formData.returnDate) {
+        newErrors.returnDate = 'Return date is required';
+      }
+      
+      if (!formData.travelers || isNaN(formData.travelers) || formData.travelers < 1) {
+        newErrors.travelers = 'Number of travelers must be a valid number (1 or more)';
+      }
+      
+      if (formData.departureDate && formData.returnDate) {
+        const departure = new Date(formData.departureDate);
+        const returnDate = new Date(formData.returnDate);
+        if (returnDate <= departure) {
+          newErrors.returnDate = 'Return date must be after departure date';
+        }
+      }
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
+    
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
     
     if (type === 'checkbox') {
       if (name === 'interests') {
@@ -62,16 +135,26 @@ const TravelForm = ({ onSubmit }) => {
         }));
       }
     } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }));
+      setFormData(prev => {
+        const newData = {
+          ...prev,
+          [name]: value
+        };
+        
+        if (name === 'currency') {
+          newData.budget = '';
+        }
+        
+        return newData;
+      });
     }
   };
 
   const handleNext = () => {
-    if (currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1);
+    if (validateStep(currentStep)) {
+      if (currentStep < totalSteps) {
+        setCurrentStep(currentStep + 1);
+      }
     }
   };
 
@@ -87,200 +170,288 @@ const TravelForm = ({ onSubmit }) => {
   };
 
   const renderStep1 = () => (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold text-gray-900 mb-6">Personal Information</h2>
+    <div className="form-step">
+      <div className="step-header">
+        <div className="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+        </div>
+        <h2 className="form-step-title">Personal Information</h2>
+        <p className="form-step-description">Let's start with your basic details</p>
+      </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Full Name *
+      <div className="form-grid">
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Full Name</span>
+            <span className="label-required">*</span>
           </label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Enter your full name"
-          />
+          <div className="input-wrapper">
+            <span className="input-icon">👤</span>
+            <input
+              type="text"
+              name="name"
+              value={formData.name}
+              onChange={handleInputChange}
+              className={`form-input ${errors.name ? 'input-error' : ''}`}
+              placeholder="John Doe"
+            />
+          </div>
+          {errors.name && <span className="error-message">{errors.name}</span>}
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Email Address *
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Email Address</span>
+            {!formData.phone.trim() && <span className="label-required">*</span>}
           </label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Enter your email"
-          />
+          <div className="input-wrapper">
+            <span className="input-icon">✉️</span>
+            <input
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleInputChange}
+              className={`form-input ${errors.email ? 'input-error' : ''}`}
+              placeholder="john@example.com"
+            />
+          </div>
+          {errors.email && <span className="error-message">{errors.email}</span>}
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Phone Number
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Phone Number</span>
+            {!formData.email.trim() && <span className="label-required">*</span>}
           </label>
-          <input
-            type="tel"
-            name="phone"
-            value={formData.phone}
-            onChange={handleInputChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Enter your phone number"
-          />
+          <div className="input-wrapper">
+            <span className="input-icon">📞</span>
+            <input
+              type="tel"
+              name="phone"
+              value={formData.phone}
+              onChange={handleInputChange}
+              className={`form-input ${errors.phone ? 'input-error' : ''}`}
+              placeholder="+1 234 567 8900"
+            />
+          </div>
+          {errors.phone && <span className="error-message">{errors.phone}</span>}
         </div>
       </div>
     </div>
   );
 
   const renderStep2 = () => (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold text-gray-900 mb-6">Travel Details</h2>
+    <div className="form-step">
+      <div className="step-header">
+        <div className="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+        </div>
+        <h2 className="form-step-title">Travel Details</h2>
+        <p className="form-step-description">Where and when would you like to travel?</p>
+      </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Destination *
+      <div className="form-grid">
+        <div className="form-field form-field-full">
+          <label className="form-label">
+            <span className="label-text">Destination</span>
+            <span className="label-required">*</span>
           </label>
-          <input
-            type="text"
-            name="destination"
-            value={formData.destination}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Where do you want to go?"
-          />
+          <div className="input-wrapper">
+            <span className="input-icon">📍</span>
+            <input
+              type="text"
+              name="destination"
+              value={formData.destination}
+              onChange={handleInputChange}
+              className={`form-input ${errors.destination ? 'input-error' : ''}`}
+              placeholder="Paris, France"
+            />
+          </div>
+          {errors.destination && <span className="error-message">{errors.destination}</span>}
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Number of Travelers *
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Departure Date</span>
+            <span className="label-required">*</span>
           </label>
-          <select
-            name="travelers"
-            value={formData.travelers}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            {[1,2,3,4,5,6,7,8,9,10].map(num => (
-              <option key={num} value={num}>{num} {num === 1 ? 'person' : 'people'}</option>
-            ))}
-          </select>
+          <div className="input-wrapper">
+            <span className="input-icon">📅</span>
+            <input
+              type="date"
+              name="departureDate"
+              value={formData.departureDate}
+              onChange={handleInputChange}
+              className={`form-input ${errors.departureDate ? 'input-error' : ''}`}
+            />
+          </div>
+          {errors.departureDate && <span className="error-message">{errors.departureDate}</span>}
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Departure Date *
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Return Date</span>
+            <span className="label-required">*</span>
           </label>
-          <input
-            type="date"
-            name="departureDate"
-            value={formData.departureDate}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
+          <div className="input-wrapper">
+            <span className="input-icon">📅</span>
+            <input
+              type="date"
+              name="returnDate"
+              value={formData.returnDate}
+              onChange={handleInputChange}
+              className={`form-input ${errors.returnDate ? 'input-error' : ''}`}
+            />
+          </div>
+          {errors.returnDate && <span className="error-message">{errors.returnDate}</span>}
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Return Date *
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Number of Travelers</span>
+            <span className="label-required">*</span>
           </label>
-          <input
-            type="date"
-            name="returnDate"
-            value={formData.returnDate}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
+          <div className="input-wrapper">
+            <span className="input-icon">👥</span>
+            <input
+              type="number"
+              name="travelers"
+              value={formData.travelers}
+              onChange={handleInputChange}
+              min="1"
+              className={`form-input ${errors.travelers ? 'input-error' : ''}`}
+              placeholder="2"
+            />
+          </div>
+          {errors.travelers && <span className="error-message">{errors.travelers}</span>}
         </div>
         
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Budget Range
+        <div className="form-field form-field-full">
+          <label className="form-label">
+            <span className="label-text">Budget Range</span>
+            <span className="label-optional">(Optional)</span>
           </label>
-          <select
-            name="budget"
-            value={formData.budget}
-            onChange={handleInputChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="">Select budget range</option>
-            <option value="under-1000">Under $1,000</option>
-            <option value="1000-3000">$1,000 - $3,000</option>
-            <option value="3000-5000">$3,000 - $5,000</option>
-            <option value="5000-10000">$5,000 - $10,000</option>
-            <option value="over-10000">Over $10,000</option>
-          </select>
+          <div className="budget-selection">
+            <select
+              name="currency"
+              value={formData.currency}
+              onChange={handleInputChange}
+              className="currency-select"
+            >
+              <option value="USD">💵 USD</option>
+              <option value="INR">💰 INR</option>
+            </select>
+            <select
+              name="budget"
+              value={formData.budget}
+              onChange={handleInputChange}
+              className="form-select budget-select"
+            >
+              <option value="">Select budget range</option>
+              {formData.currency === 'USD' ? (
+                <>
+                  <option value="under-1000">Under $1,000</option>
+                  <option value="1000-3000">$1,000 - $3,000</option>
+                  <option value="3000-5000">$3,000 - $5,000</option>
+                  <option value="5000-10000">$5,000 - $10,000</option>
+                  <option value="over-10000">Over $10,000</option>
+                </>
+              ) : (
+                <>
+                  <option value="under-50000">Under ₹50,000</option>
+                  <option value="50000-150000">₹50,000 - ₹1,50,000</option>
+                  <option value="150000-250000">₹1,50,000 - ₹2,50,000</option>
+                  <option value="250000-500000">₹2,50,000 - ₹5,00,000</option>
+                  <option value="over-500000">Over ₹5,00,000</option>
+                </>
+              )}
+            </select>
+          </div>
         </div>
       </div>
     </div>
   );
 
   const renderStep3 = () => (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold text-gray-900 mb-6">Travel Preferences</h2>
+    <div className="form-step">
+      <div className="step-header">
+        <div className="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+          </svg>
+        </div>
+        <h2 className="form-step-title">Travel Preferences</h2>
+        <p className="form-step-description">Help us personalize your perfect trip</p>
+      </div>
       
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-3">
-          What are you interested in? (Select all that apply)
+      <div className="preferences-section">
+        <label className="section-label">
+          What are you interested in?
+          <span className="label-optional">(Optional - Select all that apply)</span>
         </label>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="interests-grid">
           {interestOptions.map(interest => (
-            <label key={interest} className="flex items-center space-x-2 cursor-pointer">
+            <label 
+              key={interest.label} 
+              className={`interest-card ${formData.interests.includes(interest.label) ? 'selected' : ''}`}
+            >
               <input
                 type="checkbox"
                 name="interests"
-                value={interest}
-                checked={formData.interests.includes(interest)}
+                value={interest.label}
+                checked={formData.interests.includes(interest.label)}
                 onChange={handleInputChange}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="interest-checkbox"
               />
-              <span className="text-sm text-gray-700">{interest}</span>
+              <span className="interest-icon">{interest.icon}</span>
+              <span className="interest-label">{interest.label}</span>
+              <div className="interest-checkmark">✓</div>
             </label>
           ))}
         </div>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Preferred Accommodation
+      <div className="form-grid">
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Preferred Accommodation</span>
+            <span className="label-optional">(Optional)</span>
           </label>
           <select
             name="accommodation"
             value={formData.accommodation}
             onChange={handleInputChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="form-select"
           >
             <option value="">Select accommodation type</option>
             {accommodationOptions.map(option => (
-              <option key={option} value={option}>{option}</option>
+              <option key={option.value} value={option.value}>
+                {option.icon} {option.value}
+              </option>
             ))}
           </select>
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Preferred Transportation
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">Preferred Transportation</span>
+            <span className="label-optional">(Optional)</span>
           </label>
           <select
             name="transportation"
             value={formData.transportation}
             onChange={handleInputChange}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="form-select"
           >
             <option value="">Select transportation</option>
             {transportationOptions.map(option => (
-              <option key={option} value={option}>{option}</option>
+              <option key={option.value} value={option.value}>
+                {option.icon} {option.value}
+              </option>
             ))}
           </select>
         </div>
@@ -289,49 +460,60 @@ const TravelForm = ({ onSubmit }) => {
   );
 
   const renderStep4 = () => (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-semibold text-gray-900 mb-6">Special Requirements</h2>
+    <div className="form-step">
+      <div className="step-header">
+        <div className="step-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <h2 className="form-step-title">Special Requirements</h2>
+        <p className="form-step-description">Any special needs or requests? (All optional)</p>
+      </div>
       
-      <div className="space-y-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Dietary Requirements
+      <div className="special-requirements">
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">🍽️ Dietary Requirements</span>
+            <span className="label-optional">(Optional)</span>
           </label>
           <textarea
             name="dietary"
             value={formData.dietary}
             onChange={handleInputChange}
             rows={3}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Any dietary restrictions or preferences?"
+            className="form-textarea"
+            placeholder="Vegetarian, vegan, allergies, etc..."
           />
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Accessibility Needs
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">♿ Accessibility Needs</span>
+            <span className="label-optional">(Optional)</span>
           </label>
           <textarea
             name="accessibility"
             value={formData.accessibility}
             onChange={handleInputChange}
             rows={3}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Any accessibility requirements?"
+            className="form-textarea"
+            placeholder="Wheelchair access, mobility aids, etc..."
           />
         </div>
         
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Special Requests
+        <div className="form-field">
+          <label className="form-label">
+            <span className="label-text">✨ Special Requests</span>
+            <span className="label-optional">(Optional)</span>
           </label>
           <textarea
             name="specialRequests"
             value={formData.specialRequests}
             onChange={handleInputChange}
             rows={4}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="Any other special requests or notes?"
+            className="form-textarea"
+            placeholder="Anniversary celebration, kid-friendly activities, specific landmarks to visit..."
           />
         </div>
       </div>
@@ -339,40 +521,56 @@ const TravelForm = ({ onSubmit }) => {
   );
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-xl p-8">
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-3xl font-bold text-gray-900">Create Your Travel Itinerary</h1>
-            <span className="text-sm text-gray-500">Step {currentStep} of {totalSteps}</span>
+    <div className="form-container">
+      <div className="form-card">
+        <div className="form-progress">
+          <div className="form-progress-header">
+            <h1 className="form-progress-title">
+              ✈️ Create Your Travel Itinerary
+            </h1>
+            <div className="form-progress-step">
+              Step {currentStep} of {totalSteps}
+            </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-2">
+          <div className="form-progress-bar">
             <div 
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-300"
+              className="form-progress-fill"
               style={{ width: `${(currentStep / totalSteps) * 100}%` }}
             />
+          </div>
+          <div className="progress-steps">
+            {[1, 2, 3, 4].map((step) => (
+              <div key={step} className={`progress-step ${currentStep >= step ? 'active' : ''}`}>
+                <div className="progress-step-circle">{step}</div>
+                <span className="progress-step-label">
+                  {step === 1 && 'Personal'}
+                  {step === 2 && 'Travel'}
+                  {step === 3 && 'Preferences'}
+                  {step === 4 && 'Requirements'}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
         <form onSubmit={handleSubmit}>
-          {currentStep === 1 && renderStep1()}
-          {currentStep === 2 && renderStep2()}
-          {currentStep === 3 && renderStep3()}
-          {currentStep === 4 && renderStep4()}
+          <div className="form-content">
+            {currentStep === 1 && renderStep1()}
+            {currentStep === 2 && renderStep2()}
+            {currentStep === 3 && renderStep3()}
+            {currentStep === 4 && renderStep4()}
+          </div>
 
-          {/* Navigation Buttons */}
-          <div className="flex justify-between mt-8 pt-6 border-t border-gray-200">
+          <div className="form-navigation">
             <button
               type="button"
               onClick={handlePrevious}
               disabled={currentStep === 1}
-              className={`px-6 py-3 rounded-lg font-medium transition-colors ${
-                currentStep === 1
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-              }`}
+              className={`nav-button nav-button-previous ${currentStep === 1 ? 'disabled' : ''}`}
             >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
               Previous
             </button>
             
@@ -380,18 +578,21 @@ const TravelForm = ({ onSubmit }) => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-indigo-700 transition-all duration-200"
+                className="nav-button nav-button-next"
               >
                 Next
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             ) : (
               <button
                 type="submit"
-                className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-700 transition-all duration-200 flex items-center space-x-2"
+                className="nav-button nav-button-submit"
               >
-                <span>Get Itinerary</span>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                <span>Generate Itinerary</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
               </button>
             )}
